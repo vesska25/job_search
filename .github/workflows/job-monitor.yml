@@ -68,6 +68,7 @@ jobs:
           TELEGRAM_CHAT_ID_SERGEY: ${{ secrets.TELEGRAM_CHAT_ID_SERGEY }}   # second recipient (profile "sergey")
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional, only if llm.enabled
           BANKS: ${{ inputs.banks }}
+          JOB_MONITOR_SKIP_SELFHOSTED: ${{ vars.WORKDAY_RUNNER == 'true' && '1' || '' }}   # Workday banks run from the self-hosted runner (job-monitor-workday.yml)
         run: |
           ARGS=""
           for b in ${BANKS//,/ }; do ARGS="$ARGS --bank $b"; done

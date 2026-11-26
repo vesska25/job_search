@@ -1,0 +1,64 @@
+# Workday sources (banks.yaml: options.run_on: self-hosted) answer 429 to GitHub-hosted runners, so they run here on
+# YOUR machine (a self-hosted runner with the label "workday"). Setup: docs/SELF_HOSTED_RUNNER.md.
+#
+# Off by default: the job only exists when the repository variable WORKDAY_RUNNER is "true"
+# (Settings -> Secrets and variables -> Actions -> Variables). Without it nothing is queued, so no runner is needed.
+# The main workflow (job-monitor.yml) skips these banks as soon as that variable is "true".
+name: Workday banks (self-hosted runner)
+
+on:
+  schedule:
+    - cron: "17 9 * * 0"       # Sunday 09:17 UTC: far away from the main run (Friday evening, backup Saturday), both write data/jobs.db
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: read and filter, no Telegram, no database changes"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write              # needed to commit data/jobs.db back
+
+concurrency:
+  group: job-monitor-workday
+  cancel-in-progress: false
+
+jobs:
+  workday:
+    if: ${{ vars.WORKDAY_RUNNER == 'true' }}
+    runs-on: [self-hosted, workday]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run monitor (Workday banks only)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID_SERGEY: ${{ secrets.TELEGRAM_CHAT_ID_SERGEY }}
+        run: python -m src.main --only-selfhosted ${{ inputs.dry_run && '--dry-run --verbose' || '' }} --report reports/source-health-workday.html
+      - name: Upload health report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-health-report-workday
+          path: reports/source-health-workday.html
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Persist database
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/jobs.db)" ]; then
+            git config user.name "job-monitor-bot"
+            git config user.email "job-monitor-bot@users.noreply.github.com"
+            git add data/jobs.db
+            git commit -m "chore: update seen-jobs database (workday) [skip ci]"
+            for attempt in 1 2 3; do
+              git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && break
+              git rebase --abort 2>/dev/null || true
+              sleep $((attempt * 5))
+            done
+          fi

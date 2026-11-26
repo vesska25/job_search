@@ -367,6 +367,7 @@ banks:
   notes: Workday site supplied by the user (tenant juliusbaer, site External). Group-wide list, searched for Frankfurt; the
     location filter makes the final Germany check. Unverified until a Verify run.
   options:
+    run_on: self-hosted
     search_text: Frankfurt
     max_pages: 10
 - id: bank_pictet_cie_europe
@@ -1243,6 +1244,7 @@ banks:
   notes: 'Workday site of Fidelity International (URL supplied by the user: tenant fil, site 001, search text FFB = FIL Fondsbank,
     country facet = Germany). Unverified until a Verify run.'
   options:
+    run_on: self-hosted
     tenant: fil
     site: '001'
     search_text: FFB
@@ -2161,6 +2163,7 @@ banks:
   last_verified: 2026-11-07
   notes: 'Official MUFG Bank careers page https://www.bk.mufg.jp/global/careers/opportunities/ links to the Workday site mufgub / MUFG-Careers (found by probe 2026-11-07; the EMEA Dusseldorf page links to the same careers area). Group-wide list searched for Duesseldorf; the region filter makes the final location check. Dry-run 2026-11-07 ok, vacancies read correctly.'
   options:
+    run_on: self-hosted
     tenant: mufgub
     site: MUFG-Careers
     search_text: Düsseldorf
@@ -2955,6 +2958,7 @@ banks:
     would be missed. Run Verify to confirm.
   display_name: Santander Consumer Bank
   options:
+    run_on: self-hosted
     search_text: Mönchengladbach
 - id: skandinaviska_enskilda_banken_ab_publ_frankfurt_
   name: Skandinaviska Enskilda Banken AB (publ) Frankfurt Branch
@@ -5791,6 +5795,7 @@ banks:
     older Lumesse board ich-bau-auf-mich.postbank.de/jobboerse (HTTP 200, not used). The Workday JSON API (POST) cannot be
     probed from the GET probe tool, so the adapter result is unverified until the first run. Tenant db, site PBWebsite.'
   options:
+    run_on: self-hosted
     tenant: db
     site: PBWebsite
     max_pages: 15
@@ -6084,6 +6089,7 @@ banks:
     covers all Debeka companies (Bausparkasse jobs mixed in) and includes many sales/apprentice jobs, hence max_pages 30. The
     Workday JSON API (POST) cannot be probed with the GET tool; unverified until the first run.'
   options:
+    run_on: self-hosted
     tenant: debeka
     site: Karriere
     max_pages: 30

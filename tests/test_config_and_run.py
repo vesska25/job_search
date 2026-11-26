@@ -157,3 +157,15 @@ def test_missing_charset_is_detected_not_latin1():
     resp2.encoding = "iso-8859-1"
     HttpClient._fix_encoding(resp2)
     assert resp2.text == "Düsseldorf"
+
+
+def test_select_banks_self_hosted_split(bank):
+    from dataclasses import replace
+    from src.main import select_banks
+    plain = replace(bank, id="plain", enabled=True, alias_of="", options={})
+    wd = replace(bank, id="wd", enabled=True, alias_of="", options={"run_on": "self-hosted"})
+    banks = [plain, wd]
+    assert [b.id for b in select_banks(banks, None)[0]] == ["plain", "wd"]
+    assert [b.id for b in select_banks(banks, None, only_selfhosted=True)[0]] == ["wd"]
+    assert [b.id for b in select_banks(banks, None, skip_selfhosted=True)[0]] == ["plain"]
+    assert [b.id for b in select_banks(banks, ["wd"], skip_selfhosted=True)[0]] == ["wd"]   # an explicit id always wins

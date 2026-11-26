@@ -9,6 +9,7 @@ import argparse
 from datetime import date
 import copy
 import html as htmllib
+import os
 import re
 import sys
 from dataclasses import dataclass, field, replace
@@ -50,7 +51,13 @@ class Stats:
                 f"New matches: {self.new}")
 
 
-def select_banks(banks: list[Bank], only: list[str] | None):
+SELF_HOSTED = "self-hosted"     # banks.yaml options.run_on: sources that only answer from a normal IP (Workday blocks GitHub runners)
+
+
+def select_banks(banks: list[Bank], only: list[str] | None, only_selfhosted: bool = False, skip_selfhosted: bool = False):
+    """Banks of this run. `only` (explicit ids) wins over everything; only_selfhosted keeps just the sources marked
+    options.run_on: self-hosted (the self-hosted runner job); skip_selfhosted drops them (the GitHub-hosted job once
+    the self-hosted runner takes over)."""
     if only:
         chosen = [b for b in banks if b.id in only]
         missing = set(only) - {b.id for b in chosen}
@@ -58,6 +65,11 @@ def select_banks(banks: list[Bank], only: list[str] | None):
             raise SystemExit(f"Unknown bank id(s): {sorted(missing)}")
         return chosen, []
     enabled = [b for b in banks if b.enabled and not b.alias_of]
+    marked = lambda b: b.options.get("run_on") == SELF_HOSTED  # noqa: E731
+    if only_selfhosted:
+        enabled = [b for b in enabled if marked(b)]
+    elif skip_selfhosted:
+        enabled = [b for b in enabled if not marked(b)]
     return enabled, [b for b in banks if b not in enabled]
 
 
@@ -246,6 +258,8 @@ def main(argv=None) -> int:
                     help="write the source-health report (HTML) to FILE; on a full non-dry run it is also sent to the main Telegram chat")
     ap.add_argument("--learn-health", action="store_true",
                     help="dry run that still stores each source's vacancy count (health baseline); no Telegram, no vacancy records")
+    ap.add_argument("--only-selfhosted", action="store_true",
+                    help="only the sources marked options.run_on: self-hosted (run from the self-hosted runner)")
     ap.add_argument("--no-robots", action="store_true", help="debug only; default respects robots.txt")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
@@ -256,7 +270,8 @@ def main(argv=None) -> int:
     log.info("Starting job monitor")
     settings = load_settings(args.config_dir / "settings.yaml")
     banks = load_banks(args.config_dir / "banks.yaml")
-    selected, skipped = select_banks(banks, args.bank)
+    selected, skipped = select_banks(banks, args.bank, only_selfhosted=args.only_selfhosted,
+                                     skip_selfhosted=os.environ.get("JOB_MONITOR_SKIP_SELFHOSTED") == "1")
     log.info("Banks enabled: %d", len(selected))
     log.info("Banks skipped: %d", len(skipped))
     extra_cfg = {n: c for n, c in (settings.get("profiles") or {}).items() if c.get("enabled", True)}
@@ -338,7 +353,7 @@ def main(argv=None) -> int:
         if args.baseline:
             db.mark_notified(matches)
             log.info("Baseline stored: %d vacancies marked as notified", len(matches))
-        elif to_notify or health.issues or tcfg.get("send_empty_digest", True):
+        elif to_notify or health.issues or (tcfg.get("send_empty_digest", True) and not args.only_selfhosted):
             try:
                 notifier = TelegramNotifier(env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID"))
                 if tcfg["mode"] == "individual" and to_notify:
@@ -351,7 +366,7 @@ def main(argv=None) -> int:
             except Exception as exc:  # noqa: BLE001
                 log.error("Telegram notification failed (jobs stay pending for next run): %s", exc)
                 exit_code = 1
-    if report_html and run_main and not args.dry_run and not args.bank and not args.resend_before and settings["telegram"].get("send_health_report", True):
+    if report_html and run_main and not args.dry_run and not args.bank and not args.only_selfhosted and not args.resend_before and settings["telegram"].get("send_health_report", True):
         try:
             TelegramNotifier(env("TELEGRAM_BOT_TOKEN"), env("TELEGRAM_CHAT_ID")).send_document(
                 f"source-health-{date.today().isoformat()}.html", report_html.encode("utf-8"),
