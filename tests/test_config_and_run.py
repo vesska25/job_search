@@ -200,3 +200,27 @@ def test_dead_vacancy_pages_are_not_announced(bank):
     assert [j.title for j in keep([gone, slow, fine, unchecked])] == ["Leiter B", "Leiter C", "Leiter D"]
     keep([gone, fine])                                                   # second profile: answers come from the cache
     assert http.calls.count("https://x.example/gone") == 1 and "https://y.example/gone" not in http.calls
+
+
+def test_check_alive_classify():
+    import requests
+    from src.utils.http import RobotsDisallowed
+    from tools.check_alive import classify
+
+    def http_raising(exc=None):
+        class H:
+            def get(self, url, **kw):
+                if exc:
+                    raise exc
+        return H()
+
+    def err(code):
+        r = requests.Response()
+        r.status_code = code
+        return requests.HTTPError(str(code), response=r)
+
+    assert classify("u", http_raising())[0] == "alive"
+    assert classify("u", http_raising(err(404)))[0] == "gone" and classify("u", http_raising(err(410)))[0] == "gone"
+    assert classify("u", http_raising(err(403)))[0] == "unknown" and classify("u", http_raising(err(429)))[0] == "unknown"
+    assert classify("u", http_raising(RobotsDisallowed("x")))[0] == "unknown"
+    assert classify("u", http_raising(requests.ConnectionError("x")))[0] == "unknown"
