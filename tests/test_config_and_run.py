@@ -169,3 +169,34 @@ def test_select_banks_self_hosted_split(bank):
     assert [b.id for b in select_banks(banks, None, only_selfhosted=True)[0]] == ["wd"]
     assert [b.id for b in select_banks(banks, None, skip_selfhosted=True)[0]] == ["plain"]
     assert [b.id for b in select_banks(banks, ["wd"], skip_selfhosted=True)[0]] == ["wd"]   # an explicit id always wins
+
+
+def test_dead_vacancy_pages_are_not_announced(bank):
+    import requests
+    from dataclasses import replace
+    from src.main import make_alive_filter
+    from tests.conftest import make_job
+
+    class Http:
+        calls = []
+
+        def get(self, url, **kw):
+            self.calls.append(url)
+            if url.endswith("/gone"):
+                r = requests.Response()
+                r.status_code = 404
+                raise requests.HTTPError("404", response=r)
+            if url.endswith("/slow"):
+                raise requests.ConnectionError("timeout")      # cannot tell -> keep
+            return type("R", (), {"text": "ok"})()
+
+    skip = replace(bank, id="skip", options={"verify_alive": False})
+    gone = make_job(bank, "Leiter A", url="https://x.example/gone")
+    slow = make_job(bank, "Leiter B", url="https://x.example/slow")
+    fine = make_job(bank, "Leiter C", url="https://x.example/fine")
+    unchecked = make_job(skip, "Leiter D", url="https://y.example/gone")
+    http = Http()
+    keep = make_alive_filter(http, [bank, skip])
+    assert [j.title for j in keep([gone, slow, fine, unchecked])] == ["Leiter B", "Leiter C", "Leiter D"]
+    keep([gone, fine])                                                   # second profile: answers come from the cache
+    assert http.calls.count("https://x.example/gone") == 1 and "https://y.example/gone" not in http.calls

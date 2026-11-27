@@ -15,6 +15,8 @@ import sys
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+import requests
+
 from src.config import CONFIG_DIR, ROOT, Bank, env, load_banks, load_settings
 from src.dedup import dedupe
 from src.filters.llm import LlmClassifier
@@ -71,6 +73,41 @@ def select_banks(banks: list[Bank], only: list[str] | None, only_selfhosted: boo
     elif skip_selfhosted:
         enabled = [b for b in enabled if not marked(b)]
     return enabled, [b for b in banks if b not in enabled]
+
+
+def is_gone(url: str, http) -> bool:
+    """True only when the vacancy page itself answers 404/410. Everything else (timeout, robots.txt, 403/429/5xx) cannot
+    tell, so the vacancy is kept."""
+    try:
+        http.get(url)
+    except requests.HTTPError as exc:
+        return exc.response is not None and exc.response.status_code in (404, 410)
+    except Exception:  # noqa: BLE001
+        return False
+    return False
+
+
+def make_alive_filter(http, banks: list[Bank]):
+    """Vacancy lists lag behind the vacancy pages (Naspa kept listing a position whose page answered 404), so before a vacancy
+    is announced its own page is opened once; 404/410 means it is gone and it is not announced. The answer is cached for the
+    run (both profiles share it). banks.yaml options.verify_alive: false switches the check off for one source."""
+    by_id, cache = {b.id: b for b in banks}, {}
+
+    def keep(jobs: list) -> list:
+        alive, dead = [], []
+        for j in jobs:
+            bank = by_id.get(j.bank_id)
+            if not j.url or (bank is not None and bank.options.get("verify_alive") is False):
+                alive.append(j)
+                continue
+            if j.url not in cache:
+                cache[j.url] = is_gone(j.url, http)
+            (dead if cache[j.url] else alive).append(j)
+        if dead:
+            log.info("%d vacancy page(s) answer 404/410 and are not announced: %s", len(dead),
+                     "; ".join(f"{j.bank_name}: {j.title}" for j in dead[:5]))
+        return alive
+    return keep
 
 
 def resolve_location(job, bank, http) -> None:
@@ -197,11 +234,13 @@ def send_test_digest(db, banks, notifier, limit: int = 10) -> int:
     return len(jobs)
 
 
-def deliver_profile(name: str, pcfg: dict, matches: list, db, args, tcfg: dict) -> int:
+def deliver_profile(name: str, pcfg: dict, matches: list, db, args, tcfg: dict, keep=None) -> int:
     """Dedup, store and send the digest of one extra profile (own table, own chat). Returns an exit code."""
     pdb = JobDatabase(":memory:") if args.dry_run and not args.db else db.for_profile(name)
     try:
         to_notify = list(matches) if getattr(args, "resend", False) else [j for j in matches if pdb.needs_notification(j)]
+        if keep and not args.baseline:
+            to_notify = keep(to_notify)
         new = sum(1 for j in matches if pdb.find(j) is None)
         log.info("Profile %s: %d matching, %d new", name, len(matches), new)
         if args.dry_run:
@@ -305,6 +344,7 @@ def main(argv=None) -> int:
     http = HttpClient(user_agent=h["user_agent"], timeout=h["timeout"], retries=h["retries"],
                       min_delay=h["min_delay_seconds"],
                       respect_robots=h["respect_robots_txt"] and not args.no_robots)
+    alive = make_alive_filter(http, banks)
     lcfg = settings.get("llm", {})
     llm = None
     if lcfg.get("enabled") and run_main:
@@ -337,6 +377,8 @@ def main(argv=None) -> int:
     to_notify = list(matches) if args.resend else [
         j for j in matches
         if db.needs_notification(j) or (args.resend_before and db.notified_before(j, args.resend_before))]
+    if not args.baseline:
+        to_notify = alive(to_notify)
     stats.new = sum(1 for j in matches if db.find(j) is None)
     log.info("New vacancies: %d", stats.new)
 
@@ -375,7 +417,7 @@ def main(argv=None) -> int:
         except Exception as exc:  # noqa: BLE001
             log.error("Sending the health report failed: %s", exc)
     for name, pcfg in profiles.items():
-        exit_code = deliver_profile(name, pcfg, extra.get(name, []), db, args, tcfg) or exit_code
+        exit_code = deliver_profile(name, pcfg, extra.get(name, []), db, args, tcfg, keep=alive) or exit_code
     db.close()
     log.info("Summary:\n%s\nSources needing attention: %d", stats.summary(), len(health.issues))
     if stats.processed and stats.failed == stats.processed:
