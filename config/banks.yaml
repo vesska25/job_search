@@ -926,6 +926,7 @@ banks:
     options.criteria once its id is known.
   options:
     api_url: https://api-deutschebank.beesite.de/search
+    url_template: https://careers.db.com/professionals/search-roles/?jobId={id}
     language: EN
     page_size: 50
     first_item: 1
@@ -2292,11 +2293,11 @@ banks:
   germany_only: true
   germany_filter: ''
   location_filter: []
-  enabled: true
-  verification_status: ok
+  enabled: false
+  verification_status: blocked_by_site
   last_verified: '2026-10-04'
   notes: Own job exchange https://www.naspa.de/jobs (server-rendered list; links /naspa/position-<id>; robots.txt allows).
-    City is the "in <City>" suffix of the title. Germany-only employer. Parse not yet confirmed by a full run.
+    City is the "in <City>" suffix of the title. Germany-only employer. DISABLED 2026-11-27 - every /naspa/position-<id> page answers 404 (also those listed on /jobs), links are dead for readers.
   display_name: Naspa
   options:
     link_pattern: /naspa/position-\d+

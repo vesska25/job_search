@@ -181,6 +181,15 @@ def test_beesite_parse(bank):
         BeeSiteScraper(None).parse({"error": "x"}, bank)
 
 
+def test_beesite_url_template_replaces_dead_position_uri(bank):
+    from src.scrapers.beesite import BeeSiteScraper
+    bank.jobs_url = "https://jobs.example.bank/"
+    bank.options = {**(bank.options or {}), "url_template": "https://jobs.example.bank/search/?jobId={id}"}
+    jobs, _ = BeeSiteScraper(None).parse(fixture_json("beesite.json"), bank)
+    assert [j.url for j in jobs] == ["https://jobs.example.bank/search/?jobId=R-1001",
+                                     "https://jobs.example.bank/search/?jobId=R-1002"]
+
+
 def test_beesite_request_and_pagination(bank):
     import json
     from src.scrapers.beesite import BeeSiteScraper

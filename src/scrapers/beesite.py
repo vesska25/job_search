@@ -82,8 +82,11 @@ class BeeSiteScraper(BaseScraper):
             locs = d.get("PositionLocation") or []
             cities = list(dict.fromkeys(l.get("CityName", "") for l in locs if isinstance(l, dict) and l.get("CityName")))
             country = _first_name(locs, "CountryCode") or _first_name(locs, "Country") or _first_name(locs, "CountryName")
+            template = (bank.options or {}).get("url_template")   # when PositionURI is a dead link
+            url = (template.format(id=d.get("PositionID") or "") if template and d.get("PositionID")
+                   else urljoin(bank.jobs_url or "", str(uri)))
             jobs.append(self.make_job(
-                bank, title=str(title).strip(), url=urljoin(bank.jobs_url or "", str(uri)),
+                bank, title=str(title).strip(), url=url,
                 location=", ".join(cities), country=country,
                 department=_first_name(d.get("JobCategory")) or str(d.get("ParentOrganizationName") or ""),
                 source_job_id=str(d["PositionID"]) if d.get("PositionID") else None,
