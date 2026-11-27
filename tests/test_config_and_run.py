@@ -182,7 +182,7 @@ def test_dead_vacancy_pages_are_not_announced(bank):
 
         def get(self, url, **kw):
             self.calls.append(url)
-            if url.endswith("/gone"):
+            if url.endswith("/gone") or "broken" in url:
                 r = requests.Response()
                 r.status_code = 404
                 raise requests.HTTPError("404", response=r)
@@ -191,14 +191,21 @@ def test_dead_vacancy_pages_are_not_announced(bank):
             return type("R", (), {"text": "ok"})()
 
     skip = replace(bank, id="skip", options={"verify_alive": False})
+    broken = replace(bank, id="broken_links", options={})
+    nocontrol = replace(bank, id="nocontrol", options={})
     gone = make_job(bank, "Leiter A", url="https://x.example/gone")
     slow = make_job(bank, "Leiter B", url="https://x.example/slow")
     fine = make_job(bank, "Leiter C", url="https://x.example/fine")
     unchecked = make_job(skip, "Leiter D", url="https://y.example/gone")
+    b1 = make_job(broken, "Leiter E", url="https://z.example/broken/1")
+    n1 = make_job(nocontrol, "Leiter F", url="https://n.example/gone")
+    controls = {bank.id: ["https://x.example/gone", "https://x.example/fine"],       # one stale control, one that opens
+                "broken_links": ["https://z.example/broken/2", "https://z.example/broken/3"]}   # every page of the source fails
     http = Http()
-    keep = make_alive_filter(http, [bank, skip])
-    assert [j.title for j in keep([gone, slow, fine, unchecked])] == ["Leiter B", "Leiter C", "Leiter D"]
-    keep([gone, fine])                                                   # second profile: answers come from the cache
+    keep = make_alive_filter(http, [bank, skip, broken, nocontrol], controls)
+    kept = [j.title for j in keep([gone, slow, fine, unchecked, b1, n1])]
+    assert kept == ["Leiter B", "Leiter C", "Leiter D", "Leiter E", "Leiter F"]   # only A: 404 and a control page opens
+    keep([gone, fine])                                                            # second profile: answers come from the cache
     assert http.calls.count("https://x.example/gone") == 1 and "https://y.example/gone" not in http.calls
 
 

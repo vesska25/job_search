@@ -87,11 +87,28 @@ def is_gone(url: str, http) -> bool:
     return False
 
 
-def make_alive_filter(http, banks: list[Bank]):
+def make_alive_filter(http, banks: list[Bank], controls: dict | None = None):
     """Vacancy lists lag behind the vacancy pages (Naspa kept listing a position whose page answered 404), so before a vacancy
-    is announced its own page is opened once; 404/410 means it is gone and it is not announced. The answer is cached for the
-    run (both profiles share it). banks.yaml options.verify_alive: false switches the check off for one source."""
-    by_id, cache = {b.id: b for b in banks}, {}
+    is announced its own page is opened once. A 404/410 only counts when a CONTROL page of the same source (another vacancy
+    from the same list) still opens: if all of them fail too, the links themselves are broken (Deutsche Bank changed its page
+    addresses) and hiding the vacancy would be wrong. Without a control the vacancy is kept. Answers are cached for the run.
+    banks.yaml options.verify_alive: false switches the check off for one source."""
+    by_id, gone, opens = {b.id: b for b in banks}, {}, {}
+    controls = controls or {}
+
+    def page_opens(url: str) -> bool:
+        if url not in opens:
+            try:
+                http.get(url)
+                opens[url] = True
+            except Exception:  # noqa: BLE001
+                opens[url] = False
+        return opens[url]
+
+    def confirmed_gone(job) -> bool:
+        if job.url not in gone:
+            gone[job.url] = is_gone(job.url, http)
+        return gone[job.url] and any(page_opens(c) for c in controls.get(job.bank_id, [])[:4] if c != job.url)
 
     def keep(jobs: list) -> list:
         alive, dead = [], []
@@ -99,10 +116,14 @@ def make_alive_filter(http, banks: list[Bank]):
             bank = by_id.get(j.bank_id)
             if not j.url or (bank is not None and bank.options.get("verify_alive") is False):
                 alive.append(j)
-                continue
-            if j.url not in cache:
-                cache[j.url] = is_gone(j.url, http)
-            (dead if cache[j.url] else alive).append(j)
+            elif confirmed_gone(j):
+                dead.append(j)
+            else:
+                alive.append(j)
+        suspects = {j.bank_name for j in alive if gone.get(j.url)}
+        if suspects:
+            log.warning("404/410 on the pages of %s but no other page of that source opens: links may be broken, vacancies kept",
+                        ", ".join(sorted(suspects)))
         if dead:
             log.info("%d vacancy page(s) answer 404/410 and are not announced: %s", len(dead),
                      "; ".join(f"{j.bank_name}: {j.title}" for j in dead[:5]))
@@ -129,7 +150,7 @@ def resolve_location(job, bank, http) -> None:
 
 
 def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None, profiles: dict | None = None,
-        health=None) -> list:
+        health=None, controls: dict | None = None) -> list:
     """Scrape + filter every bank. Errors in one bank never stop the run. Returns the jobs matching the main
     (leadership) profile. Every bank is scraped once; with `profiles` ({name: keyword config}) the same vacancies
     are also evaluated per extra profile and collected into `extra[name]`."""
@@ -155,6 +176,8 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
             continue
         stats.successful += 1
         log.info("Found %d vacancies", len(jobs))
+        if controls is not None:
+            controls[bank.id] = [j.url for j in jobs[:6] if j.url]      # control pages for the liveness check
         if bank.options.get("aggregator"):
             for job in jobs:
                 job.aggregator = True
@@ -344,7 +367,8 @@ def main(argv=None) -> int:
     http = HttpClient(user_agent=h["user_agent"], timeout=h["timeout"], retries=h["retries"],
                       min_delay=h["min_delay_seconds"],
                       respect_robots=h["respect_robots_txt"] and not args.no_robots)
-    alive = make_alive_filter(http, banks)
+    controls: dict = {}
+    alive = make_alive_filter(http, banks, controls)
     lcfg = settings.get("llm", {})
     llm = None
     if lcfg.get("enabled") and run_main:
@@ -359,7 +383,7 @@ def main(argv=None) -> int:
     stats = Stats()
     extra: dict = {}
     health = HealthStore(db_path, writable=not args.dry_run or args.learn_health, learn=args.learn_health)
-    matches = run(selected, settings, http, db, llm, stats, extra=extra, profiles=profiles, health=health)
+    matches = run(selected, settings, http, db, llm, stats, extra=extra, profiles=profiles, health=health, controls=controls)
     health.save()
     for issue in health.issues:
         log.warning("SOURCE NEEDS ATTENTION: %s", issue.line())

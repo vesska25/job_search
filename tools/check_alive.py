@@ -46,12 +46,19 @@ def main(argv=None) -> int:
         if url not in seen:
             seen[url] = classify(url, http)
         results.append((seen[url][0], seen[url][1], bank, title, loc or "-", last[:10], url))
-    order = {"gone": 0, "unknown": 1, "alive": 2}
+    # a source whose every checked page answers 404 has broken links rather than a dozen closed vacancies
+    per_bank: dict[str, list[str]] = {}
+    for r in results:
+        per_bank.setdefault(r[2], []).append(r[0])
+    suspect = {b for b, st in per_bank.items() if len(st) >= 2 and all(x == "gone" for x in st)}
+    results = [("suspect" if r[0] == "gone" and r[2] in suspect else r[0], *r[1:]) for r in results]
+    order = {"gone": 0, "suspect": 1, "unknown": 2, "alive": 3}
     for status, detail, bank, title, loc, last, url in sorted(results, key=lambda r: (order[r[0]], r[2], r[3])):
         print(f"{status.upper():8} {detail:14} {bank[:26]:26} | {title[:64]} | {loc[:22]} | seen {last} | {url}")
     counts = {k: sum(1 for r in results if r[0] == k) for k in order}
-    print(f"\nChecked {len(results)} vacancies seen in the last {args.days} days: "
-          f"{counts['alive']} alive, {counts['gone']} GONE (404/410), {counts['unknown']} could not be checked")
+    print(f"\nChecked {len(results)} vacancies seen in the last {args.days} days: {counts['alive']} alive, "
+          f"{counts['gone']} GONE (404/410), {counts['suspect']} SUSPECT (every page of that source answers 404: broken links), "
+          f"{counts['unknown']} could not be checked")
     return 0
 
 
