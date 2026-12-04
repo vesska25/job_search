@@ -1356,6 +1356,7 @@ banks:
     yet confirmed by a full run.
   display_name: Frankfurter Volksbank
   options:
+    run_on: self-hosted
     selectors: &id001
       item: a[href*="/_/jobad?prj="]
       title: h3
@@ -2001,6 +2002,7 @@ banks:
     run.
   display_name: Kreissparkasse Köln
   options:
+    run_on: self-hosted
     selectors: *id001
 - id: landbank_horlofftal_eingetragene_genossenschaft
   name: Landbank Horlofftal eingetragene Genossenschaft
@@ -2505,6 +2507,7 @@ banks:
     Verify to confirm. | Checked 2026-10-03: the page loads but lists no vacancies at the moment, so the selectors are unproven
     for this bank; same platform and selectors are verified on other banks. Kept enabled with allow_empty.'
   options:
+    run_on: self-hosted
     selectors:
       item: a[href*="/_/jobad?prj="]
       title: h3
@@ -3063,6 +3066,7 @@ banks:
   notes: Helix Jobs vacancy list (sparda-sw.helixjobs.com); link found on the bank's own career page / its vr.de vacancy pages.
     Run Verify to confirm.
   options:
+    run_on: self-hosted
     selectors:
       item: a[href*="/_/jobad?prj="]
       title: h3
@@ -3081,6 +3085,7 @@ banks:
   notes: Helix Jobs vacancy list (sparda-west.helixjobs.com), URL supplied by the user from the bank's own career page. Run
     Verify to confirm.
   options:
+    run_on: self-hosted
     selectors:
       item: a[href*="/_/jobad?prj="]
       title: h3
@@ -3636,6 +3641,7 @@ banks:
     yet confirmed by a full run.
   display_name: Taunus-Sparkasse
   options:
+    run_on: self-hosted
     selectors: *id001
 - id: the_bank_of_japan_reprasentanz
   name: The Bank of Japan Repräsentanz
@@ -3813,6 +3819,7 @@ banks:
   notes: Helix Jobs vacancy list (vobadreieich.helixjobs.com), URL supplied by the user from the bank's own career page. Run
     Verify to confirm.
   options:
+    run_on: self-hosted
     selectors:
       item: a[href*="/_/jobad?prj="]
       title: h3
@@ -3909,6 +3916,7 @@ banks:
   notes: Helix Jobs vacancy list (vrbank-brs.helixjobs.com), URL supplied by the user from the bank's own career page. Run
     Verify to confirm.
   options:
+    run_on: self-hosted
     selectors:
       item: a[href*="/_/jobad?prj="]
       title: h3
@@ -4160,6 +4168,7 @@ banks:
     yet confirmed by a full run.
   display_name: Volksbank Köln Bonn
   options:
+    run_on: self-hosted
     selectors: *id001
 - id: volksbank_mainspitze
   name: Volksbank Mainspitze eG
@@ -4328,6 +4337,7 @@ banks:
   notes: Helix Jobs vacancy list (wvb.helixjobs.com); link found on the bank's own career page / its vr.de vacancy pages.
     Run Verify to confirm.
   options:
+    run_on: self-hosted
     selectors:
       item: a[href*="/_/jobad?prj="]
       title: h3
@@ -5329,6 +5339,7 @@ banks:
   notes: 'Official RSGV portal (Concludis/helixjobs, linked from rsgv.de/karriere), given by the user. Static HTML list: 7 links
     /_/jobad?prj=<id> found by probe; titles are read from the link text. Unverified until a dry-run.'
   options:
+    run_on: self-hosted
     link_pattern: /_/jobad\?prj=
     title_cut_regex: \s+(Düsseldorf|Köln|Bonn|Frankfurt[^ ]*|Berlin)\s+(?:Vollzeit|Teilzeit).*$
     accept_unknown_location: true
@@ -7238,6 +7249,7 @@ banks:
   last_verified: 2026-11-07
   notes: Helix Jobs vacancy list. The old check-in board vr.mein-check-in.de/volksbank-kurpfalz says that the job board moved to volksbank-kurpfalz.helixjobs.com (probe 2026-11-07). The list is server-rendered with h3 titles (examples Leiter Intensivkundenbetreuung, Betreuer Firmenkunden Standort Heidelberg). Same layout as Wiesbadener Volksbank. No location in the card, the bank works in the Heidelberg and Weinheim area, so unknown locations are accepted. Dry-run 2026-11-07 ok, vacancies read correctly.
   options:
+    run_on: self-hosted
     selectors:
       item: a[href*="/_/jobad?prj="]
       title: h3
