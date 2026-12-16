@@ -4601,8 +4601,8 @@ banks:
     until a Verify run.'
   options:
     aggregator: true
-    industry_filter: {selector: 'h3.header-overline:-soup-contains("Company") + ul', text_regex: 'Bank|Sparkasse|Kreditinstitut|Bausparkasse'}   # the "Company" block of the mandate names the client (2026-12-16: meta-category now shows only the region)
-    sitemap_url: https://ifp-online.com/mandate-sitemap.xml
+    industry_filter: {selector: 'span.meta-category, h3.header-overline:-soup-contains("Company") + ul, h3.header-overline:-soup-contains("Unternehmen") + ul', text_regex: 'Bank|Sparkasse|Kreditinstitut|Bausparkasse'}   # the "Company" block of the mandate names the client (2026-12-16: on .com pages meta-category shows only the region; the full list is in the sitemap of ifp-online.de, ifp-online.com lists only 3 positions)
+    sitemap_url: https://ifp-online.de/mandate-sitemap.xml
     url_regex: /executive-positions/[^/]+/?$
     detail: true
     accept_unknown_location: true
