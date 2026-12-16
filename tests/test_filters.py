@@ -29,6 +29,10 @@ from tests.conftest import make_job
     ("Projektleiter Regulatory Change", "ambiguous"),
     ("Senior Accountant", "none"),
     ("Vorstandsmitglied Marktfolge", "strong"),          # board member of a bank
+    ("Bereichsdirektion Marktfolge", "strong"),
+    ("Fachliche Assistenz Bereichsleitung Marktfolge (m/w/d)", "excluded"),   # assistant, not leader
+    ("Assistenz der Geschäftsführung", "excluded"),
+    ("Mitglied der Geschäftsführung", "strong"),
     ("Referent Vorstandsstab (m/w/d)", "excluded"),      # assistant to the board is not leadership
 ])
 def test_seniority_levels(settings, title, level):
@@ -323,3 +327,8 @@ def test_process_and_ai_functions(settings, bank):
 def test_marktfolge_is_a_risk_function(settings, bank):
     job = make_job(bank, "Vorstandsmitglied Marktfolge")
     assert "Marktfolge" in match_functions(job, settings["filters"])
+
+
+def test_dezernat_steuerung_is_a_function(settings, bank):
+    job = make_job(bank, "Bereichsleitung Dezernat Steuerung – Verhinderungsvertretung")
+    assert "Dezernat Steuerung" in match_functions(job, settings["filters"])

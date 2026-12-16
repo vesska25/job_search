@@ -38,6 +38,8 @@ filters:
     - Chief
     - Geschäftsführer
     - Geschäftsführerin
+    - Bereichsdirektion      # Sparkassen/Volksbanken: head of a division (added 2026-12-16)
+    - Geschäftsführung       # also 'Mitglied der Geschäftsführung'; function must still match (added 2026-12-16)
     - Vorstandsmitglied     # board member (added 2026-12-16: ifp mandate 'Vorstandsmitglied Marktfolge'); NOT plain 'Vorstand' (Referent Vorstandsstab, Assistenz des Vorstands)
     - Mitglied des Vorstands
 
@@ -155,6 +157,7 @@ filters:
     - Banksteuerung
     - Gesamtbankcontrolling
     - Bankcontrolling
+    - Dezernat Steuerung   # Sparkassen: controlling / bank steering division (added 2026-12-16)
     - Marktfolge        # independent credit-risk back office per MaRisk (Vorstand Marktfolge, Leiter Marktfolge Aktiv; added 2026-12-16)
     # Regulatory
     - Regulatory Reporting
@@ -260,6 +263,9 @@ filters:
     - Auszubildende
     - Azubi
     - Duales Studium
+    - Assistenz            # 'Fachliche Assistenz Bereichsleitung', 'Assistenz der Geschäftsführung' = support role, not leadership (2026-12-16)
+    - Assistent
+    - Assistentin
 
   # Hands-on software/engineering roles are not wanted in the main profile (soft IT: leading, automation, digitalisation).
   # Checked against the TITLE only and applied even to leadership titles ("Teamleiter Anwendungsentwicklung" is out).
