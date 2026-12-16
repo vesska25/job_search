@@ -3650,7 +3650,8 @@ banks:
   options:
     selectors:
       item: a[href*="/viewAusschreibung/"]
-      title: h5
+      title_attr: aria-label
+      location: standort
     accept_unknown_location: true
 - id: the_bank_of_japan_reprasentanz
   name: The Bank of Japan Repräsentanz
