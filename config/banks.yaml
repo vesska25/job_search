@@ -1382,7 +1382,8 @@ banks:
   notes: Own career page (URL from the user); server-rendered tiles with PDF ads (no per-job URL). Run Verify to confirm.
   options:
     selectors:
-      item: h2.cms-header
+      item: cms-akkordeon-tab details
+      title: h3.accordion__title
       no_link: true
     accept_unknown_location: true
 - id: gefa_bank
