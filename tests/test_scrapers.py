@@ -181,6 +181,21 @@ def test_beesite_parse(bank):
         BeeSiteScraper(None).parse({"error": "x"}, bank)
 
 
+def test_custom_api_prospective_jobs_format(bank):
+    """apoBank (Prospective): location is attributes.40, the page URL is built from the viewkey."""
+    from src.scrapers.custom_api import CustomApiScraper
+    bank.options = {"items_path": "jobs", "fields": {"title": "title", "id": "id", "location": "attributes.40"},
+                    "url_template": "https://karriere.example.bank/offene-stellen/stelle/{viewkey}"}
+    data = {"total": 2, "jobs": [
+        {"id": "10299434", "viewkey": "a3ece86d-5643-4d34-997d-a950a771031a", "title": "Leiter Kreditrisiko (m/w/d)",
+         "attributes": {"40": ["Düsseldorf"], "10": ["Nordrhein-Westfalen"]}},
+        {"id": "2", "viewkey": "b", "title": "Teamleiter Meldewesen", "attributes": {"40": ["Stuttgart", "Berlin"]}}]}
+    jobs = CustomApiScraper(None).parse(data, bank)
+    assert [j.url for j in jobs] == ["https://karriere.example.bank/offene-stellen/stelle/a3ece86d-5643-4d34-997d-a950a771031a",
+                                     "https://karriere.example.bank/offene-stellen/stelle/b"]
+    assert jobs[0].location == "Düsseldorf" and jobs[1].location == "Stuttgart, Berlin" and jobs[0].source_job_id == "10299434"
+
+
 def test_beesite_url_template_replaces_dead_position_uri(bank):
     from src.scrapers.beesite import BeeSiteScraper
     bank.jobs_url = "https://jobs.example.bank/"

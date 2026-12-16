@@ -895,19 +895,26 @@ banks:
   country: Germany
   address_in_source_list: 40547 Düsseldorf
   jobs_url: https://karriere.apobank.de/job-suche
-  source_type: sitemap_jobs
+  source_type: custom_api
   germany_only: true
   germany_filter: ''
   location_filter: []
   enabled: true
   verification_status: ok
-  last_verified: '2026-11-09'
-  notes: 'Own career portal (Next.js). The vacancy list shows only the first page (about 16 of about 160 jobs) in the HTML and the paging runs in the browser, so the old list reading missed most vacancies. sitemap.xml lists every vacancy page (karriere.apobank.de/job-suche/<id>, probe 2026-11-09). Each page is opened and the title is read from og:title (no JSON-LD, no city on the page), the suffix | apoBank is stripped. No city means no region filter, as before (the bank is national). Dry-run 2026-11-09: 144 vacancies read, titles clean, 1 match.'
+  last_verified: '2026-12-16'
+  notes: 'Own career portal runs on Prospective (SPA). Since 2026-11-30 the old sitemap lists no vacancies. The site itself loads https://ohws.prospective.ch/public/v1/medium/1008808/jobs?lang=de&limit=200&offset=0 (public JSON, 149 vacancies, probe 2026-12-16). Location is attribute 40, region attribute 10. Vacancy page: /offene-stellen/<any slug>/<viewkey>; the slug is ignored, without it the page answers 404. Page has JSON-LD JobPosting. Needs a dry-run.'
   options:
-    sitemap_url: https://karriere.apobank.de/sitemap.xml
-    url_regex: /job-suche/\d+$
-    title_strip_regex: \s*\|\s*apoBank\s*$
-    max_pages: 300
+    api_url: https://ohws.prospective.ch/public/v1/medium/1008808/jobs
+    params:
+      lang: de
+      limit: 200
+      offset: 0
+    items_path: jobs
+    fields:
+      title: title
+      id: id
+      location: attributes.40
+    url_template: https://karriere.apobank.de/offene-stellen/stelle/{viewkey}
 - id: deutsche_bank
   name: DEUTSCHE BANK AKTIENGESELLSCHAFT
   display_name: Deutsche Bank
