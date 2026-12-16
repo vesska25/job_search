@@ -4601,7 +4601,7 @@ banks:
     until a Verify run.'
   options:
     aggregator: true
-    industry_filter: {selector: "span.meta-category", text_regex: "Banks"}   # only mandates of the industry 'Banks and building societies'
+    industry_filter: {selector: 'h3.header-overline:-soup-contains("Company") + ul', text_regex: 'Bank|Sparkasse|Kreditinstitut|Bausparkasse'}   # the "Company" block of the mandate names the client (2026-12-16: meta-category now shows only the region)
     sitemap_url: https://ifp-online.com/mandate-sitemap.xml
     url_regex: /executive-positions/[^/]+/?$
     detail: true
