@@ -28,6 +28,8 @@ from tests.conftest import make_job
     ("Personalentwickler & Veränderungsbegleiter (m/w/d)", "none"),   # "begleiter" ends in "leiter"
     ("Projektleiter Regulatory Change", "ambiguous"),
     ("Senior Accountant", "none"),
+    ("Vorstandsmitglied Marktfolge", "strong"),          # board member of a bank
+    ("Referent Vorstandsstab (m/w/d)", "excluded"),      # assistant to the board is not leadership
 ])
 def test_seniority_levels(settings, title, level):
     assert classify_seniority(title, "", settings["filters"]).level == level
@@ -316,3 +318,8 @@ def test_process_and_ai_functions(settings, bank):
     assert f("Leiter Künstliche Intelligenz (m/w/d)")
     assert f("Head of AI Platform (m/w/d)")
     assert not f("Abteilungsleiter Maintenance (m/w/d)")   # 'ai' inside a word must not count
+
+
+def test_marktfolge_is_a_risk_function(settings, bank):
+    job = make_job(bank, "Vorstandsmitglied Marktfolge")
+    assert "Marktfolge" in match_functions(job, settings["filters"])

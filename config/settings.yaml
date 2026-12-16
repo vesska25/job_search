@@ -38,6 +38,8 @@ filters:
     - Chief
     - Geschäftsführer
     - Geschäftsführerin
+    - Vorstandsmitglied     # board member (added 2026-12-16: ifp mandate 'Vorstandsmitglied Marktfolge'); NOT plain 'Vorstand' (Referent Vorstandsstab, Assistenz des Vorstands)
+    - Mitglied des Vorstands
 
   # German compounds: these also match as the END of a longer word (e.g. "Risikobereichsleiter").
   compound_suffix_keywords: [Leiter, Leiterin, Leitung, Direktor, Direktorin, Gruppenleiter, Teamleiter]
@@ -153,6 +155,7 @@ filters:
     - Banksteuerung
     - Gesamtbankcontrolling
     - Bankcontrolling
+    - Marktfolge        # independent credit-risk back office per MaRisk (Vorstand Marktfolge, Leiter Marktfolge Aktiv; added 2026-12-16)
     # Regulatory
     - Regulatory Reporting
     - Prudential Reporting
