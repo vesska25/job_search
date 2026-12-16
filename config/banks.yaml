@@ -3636,21 +3636,22 @@ banks:
   name: Taunus-Sparkasse
   country: Germany
   address_in_source_list: 61352 Bad Homburg v d Höhe
-  jobs_url: https://taunussparkasse.helixjobs.com/_/joblist
+  jobs_url: https://jobs.guidecom.de/jobportal/sk-taunus/viewAusschreibungen.html
   source_type: custom_html
   germany_only: true
   germany_filter: ''
   location_filter: []
   enabled: true
   verification_status: ok
-  last_verified: '2026-10-04'
-  notes: Helix Jobs (helixjobs.com) vacancy list; job links /_/jobad?prj=<id>. URL taunussparkasse.helixjobs.com/_/joblist
-    found in the bank career page; robots.txt of helixjobs.com still to be confirmed by the run. Germany-only employer. Not
-    yet confirmed by a full run.
+  last_verified: '2026-12-16'
+  notes: Moved 2026-12-16 from Helix Jobs to the Guidecom portal sk-taunus (user-supplied URL, same platform as Hauck Aufhaeuser).
+    Vacancies are grouped in accordions by category; links /viewAusschreibung/<id>.html. Germany-only employer.
   display_name: Taunus-Sparkasse
   options:
-    run_on: self-hosted
-    selectors: *id001
+    selectors:
+      item: a[href*="/viewAusschreibung/"]
+      title: h5
+    accept_unknown_location: true
 - id: the_bank_of_japan_reprasentanz
   name: The Bank of Japan Repräsentanz
   country: Germany
