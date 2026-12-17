@@ -28,6 +28,7 @@ from src.scrapers import get_scraper
 from src.storage.database import JobDatabase
 from src.health import HealthStore
 from src.report import render_html
+from src.utils.deadline import SourceDeadlineExceeded, source_deadline
 from src.utils.http import HttpClient
 from src.utils.logging import get_logger, setup_logging
 
@@ -167,8 +168,9 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
         try:
             scraper = get_scraper(bank.source_type, http,
                                   max_pages=bank.options.get("max_pages", settings["http"].get("max_pages", 30)))
-            jobs = scraper.fetch_jobs(bank)
-        except Exception as exc:  # noqa: BLE001 - isolate per-bank failures by design
+            with source_deadline(bank.options.get("deadline_seconds", settings["http"].get("source_deadline", 300))):
+                jobs = scraper.fetch_jobs(bank)
+        except (Exception, SourceDeadlineExceeded) as exc:  # noqa: BLE001 - isolate per-bank failures by design
             stats.failed += 1
             log.error("%s scraper failed: %s: %s", bank.label, type(exc).__name__, exc)
             if health is not None:

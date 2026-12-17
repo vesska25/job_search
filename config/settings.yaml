@@ -400,6 +400,7 @@ http:
   min_delay_seconds: 1.0       # per host
   respect_robots_txt: true
   max_pages: 30
+  source_deadline: 300         # seconds per source in total (the 20 s timeout above is per socket read, a trickling server never trips it)
 
 telegram:
   mode: digest                 # digest | individual
