@@ -6,7 +6,7 @@ our request rate, so the only honest fix is to read these sources from a normal 
 Since 2026-12-04 the Helix job boards (`*.helixjobs.com`: Frankfurter Volksbank, Volksbank Koeln Bonn, Wiesbadener Volksbank,
 VR Bank Dreieich-Offenbach, VR-Bank Bonn Rhein-Sieg, Volksbank Kurpfalz, Sparda-Bank West / Suedwest, PSD Bank Hessen-Thueringen,
 Taunus-Sparkasse, Kreissparkasse Koeln, RSGV) time out from GitHub-hosted runners (even `robots.txt`: read timeout after 20 s),
-so they are read from the same runner. In total 18 sources: 6 Workday + 12 Helix.
+so they are read from the same runner. In total 19 sources: 6 Workday + 12 Helix + Rentenbank (Umantis answers 403 to GitHub IPs).
 Sources that need it carry `options.run_on: self-hosted` in `config/banks.yaml`.
 
 ## One-time setup (about 10 minutes)
@@ -20,10 +20,10 @@ Sources that need it carry `options.run_on: self-hosted` in `config/banks.yaml`.
 4. **Switch it on.** *Settings -> Secrets and variables -> Actions -> Variables -> New repository variable*:
    name `WORKDAY_RUNNER`, value `true`.
 5. **Test.** *Actions -> Workday banks (self-hosted runner) -> Run workflow* with `dry_run` ticked, then read the log:
-   the 18 sources should say `Found N vacancies` instead of `429`.
+   the 19 sources should say `Found N vacancies` instead of `429`.
 
 ## What changes once `WORKDAY_RUNNER=true`
-- The weekly job on GitHub (`job-monitor.yml`) **skips** the 18 sources, so their health status is written by one place only.
+- The weekly job on GitHub (`job-monitor.yml`) **skips** the 19 sources, so their health status is written by one place only.
 - `job-monitor-workday.yml` runs them every Sunday and sends new matches to the same Telegram chats.
 - Without the variable nothing is queued and nothing changes: the banks keep failing visibly in the health report.
 

@@ -2083,6 +2083,7 @@ banks:
     endpoint is disallowed and not used). Frankfurt employer, so germany_only. Parse not yet confirmed by a full run.
   display_name: Rentenbank
   options:
+    run_on: self-hosted
     link_pattern: /Vacancies/\d+/Description/
 - id: liechtensteinische_landesbank_zweigniederlassung
   name: Liechtensteinische Landesbank AG, Zweigniederlassung Deutschland
