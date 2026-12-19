@@ -5290,15 +5290,22 @@ banks:
   display_name: BVR
   country: Germany
   address_in_source_list: Bonn (from the user's list of banking-related organisations; address not verified)
-  jobs_url: https://www.vr.de/karriere/berufserfahrene/karrierechancen.html
-  source_type: unknown
-  germany_only: false
+  jobs_url: https://www.bvr.de/Karriere/Stellenangebote
+  source_type: custom_html
+  germany_only: true
   germany_filter: ''
   location_filter: []
-  enabled: false
-  verification_status: needs_review
-  last_verified: null
-  notes: Group career portal, no BVR-specific list confirmed.
+  enabled: true
+  verification_status: ok
+  last_verified: '2026-12-19'
+  notes: Own vacancy list on bvr.de (user-supplied URL), server-rendered rows (Bonn / Berlin). robots.txt allows the page.
+    Each row has two links; the first (a.nBW) is the bvr.de detail page, the second goes to the applicant portal.
+  options:
+    selectors:
+      item: div.jobstblRow
+      title: .jobstblRowHL
+      location: .jobstblRowOrt
+      link: a.nBW
 - id: voeb_service
   name: VÖB-Service GmbH
   display_name: VÖB-Service
