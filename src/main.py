@@ -203,6 +203,8 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
                     profile_de[pname] = profile_de.get(pname, 0) + 1
                 else:
                     log.debug("NOT-GERMANY[%s] %s | %s | %s | %s", pname, bank.label, job.title, job.location, pd.reason)
+                if pd.germany and not pd.relevant:
+                    log.debug("NO-TECH[%s] %s | %s | %s", pname, bank.label, job.title, job.location)
                 if pd.germany and pd.relevant:
                     funnel[pname][0] += 1
                     funnel[pname][1] += pd.accepted
