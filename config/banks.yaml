@@ -7373,10 +7373,12 @@ banks:
         - Datenbank
         - Systemadministrator
         - Systemadministratorin
+        - Platform Engineer
+        - Data Platform
+        - Product Owner
     selectors:
-      item: a[href*="/viewAusschreibung/"]
-      title_attr: aria-label
-      location: standort
+      item: a.card-title-a
+      title: h5
     accept_unknown_location: true
 - id: lufthansa_group
   name: Lufthansa Group
@@ -7436,6 +7438,9 @@ banks:
         - Datenbank
         - Systemadministrator
         - Systemadministratorin
+        - Platform Engineer
+        - Data Platform
+        - Product Owner
     sitemap_url: https://apply.lufthansagroup.careers/sitemap.xml
     url_regex: ac=jobad
     max_pages: 450
