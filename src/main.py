@@ -188,6 +188,7 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
                 job.aggregator = True
         n_de = n_lead = n_rel = 0
         bank_matches = []
+        profile_de: dict[str, int] = {}
         overrides = bank.options.get("profile_overrides") or {}   # per-source tweaks of a profile (e.g. other tech terms)
         for job in jobs:
             for pname, pcfg in profiles.items():
@@ -198,6 +199,10 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
                 except Exception as exc:  # noqa: BLE001
                     log.error("Profile %s filtering failed for '%s' (%s): %s", pname, job.title, bank.label, exc)
                     continue
+                if pd.germany:
+                    profile_de[pname] = profile_de.get(pname, 0) + 1
+                else:
+                    log.debug("NOT-GERMANY[%s] %s | %s | %s | %s", pname, bank.label, job.title, job.location, pd.reason)
                 if pd.germany and pd.relevant:
                     funnel[pname][0] += 1
                     funnel[pname][1] += pd.accepted
@@ -234,6 +239,8 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
                 matches.append(job)
                 log.debug("MATCH %s | %s | %s", bank.label, job.title, d.reason)
         log.info("Germany vacancies: %d", n_de)
+        for pname, n in profile_de.items():
+            log.info("Germany vacancies for profile %s: %d", pname, n)
         log.info("Seniority matches: %d", n_lead)
         log.info("Relevant matches: %d", n_rel)
         if health is not None:
