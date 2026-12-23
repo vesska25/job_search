@@ -176,3 +176,17 @@ def test_resend_sends_already_known_matches(monkeypatch, settings, tmp_path, pcf
     args.resend = True
     deliver_profile("sergey", pcfg, jobs, db, args, settings["telegram"])        # explicit resend
     assert "Junior Java Developer" in FakeNotifier.sent[-1][1]
+
+
+@pytest.mark.parametrize("title,ok", [
+    ("Softwareentwickler (m/w/d) Flugplanung", True),         # any IT role, not only Java
+    ("IT Service Desk Mitarbeiter (m/w/d)", True),
+    ("Junior Data Engineer (m/w/d)", True),
+    ("Senior Softwareentwickler (m/w/d)", False),             # seniority still excluded
+    ("Flugbegleiter (m/w/d)", False),                        # not IT
+    ("Pilot (m/w/d)", False),
+    ("Werkstudent IT-Support (m/w/d)", False),
+])
+def test_profile_override_widens_tech_terms_for_one_source(settings, pcfg, bank, title, ok):
+    override = {"role_terms": [], "tech": ["IT", "Softwareentwickler", "Data Engineer"]}
+    assert evaluate_keywords(make_job(bank, title), bank, settings, {**pcfg, **override}).accepted is ok

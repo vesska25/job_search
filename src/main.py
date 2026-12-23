@@ -163,6 +163,9 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
     for name in profiles:
         extra.setdefault(name, [])
     for bank in banks:
+        only = bank.options.get("only_profiles")     # source reserved for these extra profiles (not for 'main')
+        if only is not None and not set(only) & set(profiles):
+            continue                                  # none of its profiles is selected in this run: nothing to read
         stats.processed += 1
         log.info("Scraping %s", bank.label)
         try:
@@ -185,10 +188,13 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
                 job.aggregator = True
         n_de = n_lead = n_rel = 0
         bank_matches = []
+        overrides = bank.options.get("profile_overrides") or {}   # per-source tweaks of a profile (e.g. other tech terms)
         for job in jobs:
             for pname, pcfg in profiles.items():
+                if only is not None and pname not in only:
+                    continue
                 try:
-                    pd = evaluate_keywords(job, bank, settings, pcfg)
+                    pd = evaluate_keywords(job, bank, settings, {**pcfg, **(overrides.get(pname) or {})})
                 except Exception as exc:  # noqa: BLE001
                     log.error("Profile %s filtering failed for '%s' (%s): %s", pname, job.title, bank.label, exc)
                     continue
@@ -203,6 +209,8 @@ def run(banks, settings, http, db, llm, stats: Stats, extra: dict | None = None,
                     pj.matched_functions, pj.borderline = pd.functions, pd.borderline
                     extra[pname].append(pj)
                     log.debug("MATCH[%s] %s | %s | %s", pname, bank.label, job.title, pd.reason)
+            if only is not None:
+                continue                              # reserved source: the main (leadership) profile does not look at it
             try:
                 if bank.options.get("detail_location") and not job.location:
                     if evaluate(job, replace(bank, germany_only=True), settings).accepted:

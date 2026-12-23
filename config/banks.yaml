@@ -7316,3 +7316,128 @@ banks:
     - duesseldorf
     - stuttgart
     - mannheim
+- id: condor_flugdienst
+  name: Condor Flugdienst GmbH
+  display_name: Condor
+  country: Germany
+  address_in_source_list: Frankfurt am Main (Gateway Gardens)
+  jobs_url: https://jobs.guidecom.de/jobportal/condor/viewAusschreibungen.html
+  source_type: custom_html
+  germany_only: true
+  germany_filter: ''
+  location_filter: []
+  enabled: true
+  verification_status: unverified
+  last_verified: null
+  notes: Not a bank. Added 2026-12-23 for the profile sergey only (user-supplied URL). Guidecom portal like Taunus-Sparkasse; only IT
+    positions are wanted, see profile_overrides.
+  options:
+    only_profiles: [sergey]
+    profile_overrides:
+      sergey:
+        role_terms: []
+        tech:
+        - IT
+        - Informatik
+        - Informatiker
+        - Informatikerin
+        - Software
+        - Softwareentwickler
+        - Softwareentwicklerin
+        - Developer
+        - Entwickler
+        - Entwicklerin
+        - Programmierer
+        - Programmiererin
+        - DevOps
+        - Cloud
+        - Fullstack
+        - Full Stack
+        - Frontend
+        - Backend
+        - Data Engineer
+        - Data Scientist
+        - Data Analyst
+        - SAP
+        - ServiceNow
+        - Salesforce
+        - Java
+        - Python
+        - SRE
+        - KI
+        - AI
+        - Machine Learning
+        - Cybersecurity
+        - Software Tester
+        - QA Engineer
+        - Datenbank
+        - Systemadministrator
+        - Systemadministratorin
+    selectors:
+      item: a[href*="/viewAusschreibung/"]
+      title_attr: aria-label
+      location: standort
+    accept_unknown_location: true
+- id: lufthansa_group
+  name: Lufthansa Group
+  display_name: Lufthansa Group
+  country: Germany
+  address_in_source_list: Frankfurt am Main
+  jobs_url: https://apply.lufthansagroup.careers/index.php?ac=search_result&search_criterion_channel%5B%5D=12
+  source_type: sitemap_jobs
+  germany_only: true
+  germany_filter: ''
+  location_filter: []
+  enabled: true
+  verification_status: unverified
+  last_verified: null
+  notes: Not a bank. Added 2026-12-23 for the profile sergey only (user-supplied URL). The search page is loaded by JavaScript, so
+    the vacancies are read from sitemap.xml (about 360 pages, title and city from the JSON-LD of each page); that takes several
+    minutes, hence deadline_seconds. Only IT positions are wanted, see profile_overrides.
+  options:
+    only_profiles: [sergey]
+    profile_overrides:
+      sergey:
+        role_terms: []
+        tech:
+        - IT
+        - Informatik
+        - Informatiker
+        - Informatikerin
+        - Software
+        - Softwareentwickler
+        - Softwareentwicklerin
+        - Developer
+        - Entwickler
+        - Entwicklerin
+        - Programmierer
+        - Programmiererin
+        - DevOps
+        - Cloud
+        - Fullstack
+        - Full Stack
+        - Frontend
+        - Backend
+        - Data Engineer
+        - Data Scientist
+        - Data Analyst
+        - SAP
+        - ServiceNow
+        - Salesforce
+        - Java
+        - Python
+        - SRE
+        - KI
+        - AI
+        - Machine Learning
+        - Cybersecurity
+        - Software Tester
+        - QA Engineer
+        - Datenbank
+        - Systemadministrator
+        - Systemadministratorin
+    sitemap_url: https://apply.lufthansagroup.careers/sitemap.xml
+    url_regex: ac=jobad
+    max_pages: 450
+    deadline_seconds: 1500
+    accept_unknown_location: true
