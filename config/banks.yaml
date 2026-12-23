@@ -7385,7 +7385,7 @@ banks:
   address_in_source_list: Frankfurt am Main
   jobs_url: https://apply.lufthansagroup.careers/index.php?ac=search_result&search_criterion_channel%5B%5D=12
   source_type: sitemap_jobs
-  germany_only: true
+  germany_only: false
   germany_filter: ''
   location_filter: []
   enabled: true
@@ -7393,7 +7393,7 @@ banks:
   last_verified: null
   notes: Not a bank. Added 2026-12-23 for the profile sergey only (user-supplied URL). The search page is loaded by JavaScript, so
     the vacancies are read from sitemap.xml (about 360 pages, title and city from the JSON-LD of each page); that takes several
-    minutes, hence deadline_seconds. Only IT positions are wanted, see profile_overrides.
+    minutes, hence deadline_seconds. Only IT positions are wanted, see profile_overrides. The group also hires abroad (Poland, Bulgaria, ...), so germany_only is off and a city that is not a known German one is rejected.
   options:
     only_profiles: [sergey]
     profile_overrides:
@@ -7440,4 +7440,4 @@ banks:
     url_regex: ac=jobad
     max_pages: 450
     deadline_seconds: 1500
-    accept_unknown_location: true
+    accept_unknown_location: false
